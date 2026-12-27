@@ -6,8 +6,9 @@
 <meta name="theme-color" content="#f3f3f0">
 <meta name="apple-mobile-web-app-title" content="Flash Calc">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="description" content="Calculate manual flash power from guide number, ISO, aperture, distance and ambient exposure. Compare shutter speeds from 4 seconds to 1/4000 second.">
+<meta name="description" content="Compare manual flash power and background exposure at 44 shutter speeds. Set independent metered and shooting apertures, guide number and distances.">
 <title>Flash Calculator</title>
+<meta name="flash-version" content="3">
 <style>
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#202221;background:#f3f3f0;--red:#bc4113;--hot:#ff733b;--line:#dedfda;--muted:#626565;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-variant-numeric:tabular-nums;line-height:1.4;color-scheme:light}
 *{box-sizing:border-box}
@@ -62,7 +63,7 @@ main{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);align-ite
 .tick:hover{background:#ffffff0e}
 .tick.rec{color:#ff996e}
 #evline{margin-top:14px;gap:4px;flex-wrap:wrap;font-size:.88rem;color:#d0d1cf}
-#errorEV{color:#f9f9f7;font:500 .9rem/1.3 var(--mono)}
+#errorEV,#backgroundEV{color:#f9f9f7;font:500 .9rem/1.3 var(--mono)}
 #back{color:#ff996e;font-weight:600;min-height:30px}
 #notice{color:#ffd3b8;font-size:.91rem;margin:13px 0 3px;border-top:1px solid #ffffff33;padding-top:11px}
 h2{gap:10px;font-size:1.2rem;letter-spacing:-.035em;line-height:1.25;font-weight:650}
@@ -99,7 +100,7 @@ select:hover,.stepper:hover,.custom:hover{border-color:#aaaba6}
 #scale.disabled{opacity:.44}
 .tick:disabled{cursor:default}
 .row span{min-width:0;overflow-wrap:anywhere}
-.row.unsynced span:nth-child(3){color:#a44112;font-weight:550}
+.row.unsynced .flashCell{color:#a44112;font-weight:550}
 .row.over[aria-pressed=true]{color:#963609}
 #summary{white-space:nowrap}
 #need{overflow-wrap:anywhere}
@@ -107,11 +108,11 @@ select:hover,.stepper:hover,.custom:hover{border-color:#aaaba6}
 @media(max-width:480px){#number.limit{font-size:clamp(1.35rem,6.8vw,1.95rem)}.row span:first-child{white-space:nowrap}.row span:last-child.tiny{letter-spacing:-.055em}}
 .custom{padding:0 12px}
 #customField{grid-column:1/-1}
-#issue{color:#ac330e;font-size:.94rem;margin:10px 0 0}
+#issue,#bgIssue{color:#ac330e;font-size:.94rem;margin:10px 0 0}
 .comparison{padding:22px 0 9px;overflow:hidden}
 .comparison .between{padding:0 24px 15px;gap:5px}
 .comparison .between>span{font-size:.8375rem;color:#666966}
-.row{display:grid;grid-template-columns:1.08fr .99fr 1.5fr 1.1fr;align-items:center;padding:0 24px;min-height:44px;border-top:1px solid #ededea;font-size:.94rem;gap:4px;text-align:right;width:100%}
+.row{display:grid;grid-template-columns:1fr 1fr 1.65fr .93fr;align-items:center;padding:0 24px;min-height:44px;border-top:1px solid #ededea;font-size:.94rem;gap:4px;text-align:right;width:100%}
 .row>span:first-child{text-align:left}
 .row.head{font-size:.81rem;color:var(--muted);min-height:34px;font-weight:500;border:none}
 .row:not(.head)>span:first-child,.row:not(.head)>span:last-child{font-weight:600}
@@ -141,10 +142,59 @@ dialog ol{padding-left:22px}
  .frame{max-width:586px;padding:0 14px 24px}main{display:flex;flex-direction:column;gap:14px}.column{display:contents}main section{width:100%}.panel{order:1}#shoot{order:2}.comparison{order:3}#equipment{order:4}header{padding:18px 2px;gap:7px}h1{font-size:1.26rem}.brand{gap:8px}.brand>svg{width:34px;height:32px}nav button{padding:0;min-height:40px;width:40px}header nav{gap:4px}nav button span{display:none}.readout{margin:10px 0 13px}#number{font-size:clamp(3.8rem,18.5vw,5.65rem)}#number.small{font-size:2.65rem}#between{font-size:.875rem}#need{font-size:.86rem}#illustration{width:46%}#summary{font-size:.78rem}.label{font-size:.76rem}.power-scale{padding-top:9px;margin:0 -5px}.tick{font-size:.76rem;letter-spacing:-.065em;height:47px}.foot{font-size:.78rem;flex-wrap:wrap}#evline{margin-top:11px;font-size:.84rem}#errorEV{font-size:.84rem}
 }
 @media(max-width:480px){
- .frame{padding:0 12px 24px}.panel,.card:not(.comparison){padding:17px}.card,.panel{border-radius:17px}header{padding:12px 0}.grid{margin-top:16px;gap:13px 12px}.note{margin-top:12px}.mix{margin-top:13px;padding-top:13px}.tick{font-size:.75rem}h2{font-size:1.1rem}.row{font-size:.88rem;padding:0 14px;grid-template-columns:.87fr .94fr 1.29fr 1.15fr}.row.head{font-size:.75rem}.row .tiny{font-size:.77rem}.comparison .between>span{font-size:.775rem}.stepper button{width:35px}.field>span:first-child{font-size:.875rem}.label{gap:5px;letter-spacing:.045em}#equipment select{padding-left:9px;font-size:1rem}.paper{padding:15px}.paper table{font-size:.84rem}
+ .frame{padding:0 12px 24px}.panel,.card:not(.comparison){padding:17px}.card,.panel{border-radius:17px}header{padding:12px 0}.grid{margin-top:16px;gap:13px 12px}.note{margin-top:12px}.mix{margin-top:13px;padding-top:13px}.tick{font-size:.75rem}h2{font-size:1.1rem}.row{font-size:.88rem;padding:0 14px;grid-template-columns:1fr .9fr 1.52fr .83fr}.row.head{font-size:.75rem}.row .tiny{font-size:.77rem}.comparison .between>span{font-size:.775rem}.stepper button{width:35px}.field>span:first-child{font-size:.875rem}.label{gap:5px;letter-spacing:.045em}#equipment select{padding-left:9px;font-size:1rem}.paper{padding:15px}.paper table{font-size:.84rem}
 }
 @media(max-width:370px){
  .frame{padding:0 8px 20px}h1{font-size:1.08rem}.brand>svg{width:28px}.panel,.card:not(.comparison){padding:14px}.power-scale{margin:0 -4px}.tick{letter-spacing:-.09em}.row{padding:0 8px;font-size:.8rem;gap:2px}.row .tiny{font-size:.75rem}.comparison .between>span{display:none}.stepper button{width:30px}.grid{gap:13px 8px}#equipment .grid{grid-template-columns:1fr}#evline{font-size:.8rem}#errorEV{font-size:.8rem}.note{font-size:.85rem}#summary{font-size:.75rem}.label{font-size:.72rem}#illustration{width:42%}
+}
+#bgLine{margin-top:8px;gap:4px;flex-wrap:wrap;font-size:.88rem;color:#d0d1cf}
+#bgLine,#evline{line-height:1.4}
+#bgLine span:first-child,#evtext{color:#cccfc9}
+#evline{border-top:1px solid #ffffff29;padding-top:12px}
+#backgroundEV{color:#ffae80}
+#backgroundEV,#errorEV{margin-left:auto}
+#shoot .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#bgOptions{border-top:1px solid #e5e5e1;margin-top:15px;color:#454846}
+#bgOptions summary{cursor:pointer;padding-top:13px;font-size:.89rem;font-weight:570}
+#bgOptions summary span{float:right;color:var(--red);font-weight:500}
+#bgOptions .field{margin-top:12px}
+#bgOptions p{font-size:.86rem;line-height:1.5;color:var(--muted);margin-top:9px}
+#bgOptions summary:focus-visible{outline:2px solid #e16432;outline-offset:2px}
+#tableNote{padding:0 24px 12px;font-size:.835rem;line-height:1.45;color:var(--muted)}
+#rows .row{min-height:55px}
+.row .flashCell{display:grid;gap:1px;justify-items:end;font-weight:600}
+.row .powerPct{font-size:.775rem;font-weight:400;color:var(--muted);line-height:1.25}
+.row[aria-pressed=true] .powerPct{color:#99451e}
+.row .bgValue{font-family:var(--mono);font-size:.93em;line-height:1.3;white-space:nowrap}
+.row .tiny{font-size:.8rem}
+.row .dial{white-space:nowrap}
+.comparison .between{padding-bottom:9px}
+.row.head span:last-child{font-weight:600}
+#meterAp,#ap{font-size:1rem}
+#bgDist::placeholder{font-size:.85rem;color:#636966;opacity:1}
+#bgIssue{font-size:.88rem}
+#hint{flex:1}
+@media(max-width:950px){#tableNote{padding:0 16px 10px}}
+@media(max-width:480px){
+ #bgLine,#evline{font-size:.84rem}
+ #backgroundEV,#errorEV{font-size:.84rem}
+ #bgOptions summary{font-size:.86rem}
+ .row .powerPct{font-size:.75rem}
+ #tableNote{padding:0 15px 10px;font-size:.8rem}
+ #ap,#meterAp{padding-left:9px}
+ #bgDist::placeholder{font-size:.8rem}
+}
+@media(max-width:370px){
+ #bgLine,#evline,#backgroundEV,#errorEV{font-size:.78rem}
+ #bgOptions summary span{font-size:.78rem}#bgOptions summary{font-size:.8rem}
+ #ap,#meterAp{padding-left:6px;padding-right:23px}
+ .row.head{font-size:.72rem}
+ .row .powerPct{font-size:.7rem}
+ .row .dial{font-size:.75rem}
+ .row .bgValue{font-size:.78rem}
+ #tableNote{padding:0 9px 8px}
+ #shoot .field>span:first-child{font-size:.79rem}
+ #bgDist::placeholder{font-size:.73rem}
 }
 </style><link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.png">
@@ -177,14 +227,15 @@ dialog ol{padding-left:22px}
  <h2>Direct flash · Pocket reference</h2>
  <p>ISO 400 · f/4 · 3 m · GN 15–16 at ISO 100 in meters. Your subject meters at 1/4 s.</p>
  <p><strong>Start at 1/60 s with 1/8 power.</strong> At 1/4 s the subject already has a full ambient exposure.</p>
- <table><thead><tr><th>Shutter</th><th>Ambient</th><th>Power needed</th><th>Dial</th></tr></thead><tbody>
- <tr><td>1/4 s</td><td>100%</td><td>0%</td><td>Off</td></tr>
- <tr><td>1/8 s</td><td>50%</td><td>7.0–8.0%</td><td>×¹</td></tr>
- <tr><td>1/15 s</td><td>26.7%</td><td>10.3–11.7%</td><td>1/8</td></tr>
- <tr><td>1/30 s</td><td>13.3%</td><td>12.2–13.9%</td><td>1/8</td></tr>
- <tr><td>1/60 s</td><td>6.7%</td><td>13.1–14.9%</td><td>1/8</td></tr>
- <tr><td>1/125 s</td><td>3.2%</td><td>13.6–15.5%</td><td>1/8</td></tr>
- <tr><td>1/200 s</td><td>2%</td><td>13.8–15.7%</td><td>1/8</td></tr>
+ <p>BG EV estimates the exposure of a wall 6 m from the flash, with the same ambient light as the subject and GN 15.5.</p>
+ <table><thead><tr><th>Shutter</th><th>Ambient</th><th>Power</th><th>Dial</th><th>BG EV</th></tr></thead><tbody>
+ <tr><td>1/4 s</td><td>100%</td><td>0%</td><td>Off</td><td>0.00</td></tr>
+ <tr><td>1/8 s</td><td>50%</td><td>7.0–8.0%</td><td>×¹</td><td>−0.63</td></tr>
+ <tr><td>1/15 s</td><td>26.7%</td><td>10.3–11.7%</td><td>1/8</td><td>−1.07</td></tr>
+ <tr><td>1/30 s</td><td>13.3%</td><td>12.2–13.9%</td><td>1/8</td><td>−1.55</td></tr>
+ <tr><td>1/60 s</td><td>6.7%</td><td>13.1–14.9%</td><td>1/8</td><td>−1.86</td></tr>
+ <tr><td>1/125 s</td><td>3.2%</td><td>13.6–15.5%</td><td>1/8</td><td>−2.06</td></tr>
+ <tr><td>1/200 s</td><td>2%</td><td>13.8–15.7%</td><td>1/8</td><td>−2.13</td></tr>
  </tbody></table>
  <p>¹ The × between 1/16 and 1/8. The two settings 1/16 and × are almost equally close here. Each × is assumed to be a half stop.</p>
  <h3>When flash provides nearly all the light</h3>
@@ -235,12 +286,14 @@ dialog ol{padding-left:22px}
    </svg>
   </div>
   <div class="power-scale" id="scale" role="group" aria-label="Try any of the 13 flash settings"></div>
-  <div class="between" id="evline"><span id="evtext">Exposure offset</span><button id="back" hidden></button><span id="errorEV"></span></div>
+  <div class="between" id="evline"><span id="evtext">Subject</span><button id="back" hidden></button><span id="errorEV"></span></div>
+  <div class="between" id="bgLine"><span id="bgName">Background</span><span id="backgroundEV" aria-live="polite"></span></div>
   <p id="notice" hidden></p>
  </section>
  <section class="card comparison">
   <div class="between"><h2>Shutter comparison</h2><span>Tap a row to select</span></div>
-  <div class="head row"><span>Shutter</span><span>Ambient</span><span>Power needed</span><span>Dial</span></div>
+  <p id="tableNote"></p>
+  <div class="head row"><span>Shutter</span><span>Ambient</span><span>Dial / power</span><span>BG EV</span></div>
   <div id="rows"></div>
   <button type="button" id="toggleRows" aria-controls="rows" aria-expanded="false"><span id="toggleText">Show all speeds</span><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
  </section>
@@ -249,14 +302,23 @@ dialog ol{padding-left:22px}
  <section class="card" id="shoot">
   <h2><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><use href="#sliders"/></svg>Exposure settings</h2>
   <div class="grid">
-   <label class="field"><span>Aperture</span><select id="ap"></select></label>
-   <div class="field"><span id="distanceTitle">Flash distance (m)</span><div class="stepper"><button id="minus" aria-label="Decrease distance by half a meter">−</button><input type="number" inputmode="decimal" min="0.1" max="100" step="any" id="dist" value="3" aria-labelledby="distanceTitle"><button id="plus" aria-label="Increase distance by half a meter">+</button></div></div>
+   <label class="field"><span>Metered aperture</span><select id="meterAp"></select></label>
+   <label class="field"><span>Shooting aperture</span><select id="ap" class="primary"></select></label>
    <label class="field"><span>Metered shutter</span><select id="meter"></select></label>
    <label class="field"><span>Shooting shutter</span><select id="shutter" class="primary"></select></label>
+   <div class="field"><span id="distanceTitle">Subject (m)</span><div class="stepper"><button id="minus" aria-label="Decrease subject distance by half a meter">−</button><input type="number" inputmode="decimal" min="0.1" max="100" step="any" id="dist" value="3" aria-labelledby="distanceTitle" aria-describedby="hint"><button id="plus" aria-label="Increase subject distance by half a meter">+</button></div></div>
+   <div class="field"><span id="bgTitle">Background (m)</span><div class="stepper"><button id="bgMinus" aria-label="Decrease background distance by half a meter">−</button><input type="number" inputmode="decimal" min="0.1" max="10000" step="any" id="bgDist" value="6" placeholder="Far" aria-labelledby="bgTitle" aria-describedby="hint"><button id="bgPlus" aria-label="Increase background distance by half a meter">+</button></div></div>
   </div>
   <p id="issue" role="alert" hidden></p>
+  <p id="bgIssue" role="alert" hidden></p>
   <div id="syncWarning" hidden><p id="syncMessage" role="status"></p><button type="button" id="useSync"></button></div>
   <div class="note"><svg width="17" height="17" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round"><use href="#info"/></svg><p id="hint"></p></div>
+  <details id="bgOptions">
+   <summary>Background light <span id="bgStatus">Same as subject</span></summary>
+   <label class="field"><span id="bgMeterLabel">Background meter reading</span><select id="bgMeter"></select></label>
+   <p>For a brighter or darker background, meter it with the flash off at the metered aperture and ISO. This changes only the ambient part of the background estimate.</p>
+   <p>Flash estimates assume a similar surface tone and a clear path from the flash. For a sky or a background outside the beam, clear its distance to count ambient light alone.</p>
+  </details>
   <div class="mix" aria-label="Target subject exposure split"><div class="between"><span>Ambient <b id="ambient"></b></span><span class="light">Flash <b id="fill"></b></span></div><div class="meterbar"><span id="ambientBar"></span></div></div>
  </section>
  <section class="card" id="equipment">
@@ -277,19 +339,24 @@ dialog ol{padding-left:22px}
 <dialog id="guide" aria-labelledby="guideTitle">
  <div class="between"><h2 id="guideTitle">Using the calculator</h2><button id="close" aria-label="Close guide" class="close"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
  <ol>
- <li>Set the ISO and aperture. Meter your subject with the flash off. Enter that reading under <strong>Metered shutter</strong>. Meter again if you change the aperture or ISO.</li>
- <li>Choose a <strong>Shooting shutter</strong> and enter the distance from the flash to the subject in meters. Slower speeds capture more ambient light and may show motion trails.</li>
+ <li>Set the ISO. Meter your subject with the flash off. Enter the <strong>Metered aperture</strong> and <strong>Metered shutter</strong> together. Keep this reading while trying different shooting settings.</li>
+ <li>Set the <strong>Shooting aperture</strong> and <strong>Shooting shutter</strong>. Choose <strong>Same</strong> to follow the metered aperture. Changing the shooting aperture affects both flash and ambient light. A new ISO or different light requires a new reading.</li>
+ <li>Enter both distances in meters from the flash. For a subject 3 m away with a wall 3 m behind it, enter 3 m and 6 m. Leave the background blank for ambient light alone.</li>
  <li>Check your flash’s <strong>Guide number</strong> and the camera’s <strong>Flash sync limit</strong> in Equipment. Set the flash to manual and match the orange mark. Tap a different power mark to preview it or a shutter row to try that speed.</li>
  </ol>
+ <h3>Background EV</h3>
+ <p><strong>0 EV</strong> means the target metered exposure. A background at −2 EV receives a quarter of that exposure. These are offsets from the same target, so the difference between subject and background is the difference between their two readings.</p>
+ <p>The default assumes equal ambient brightness. To account for a brighter sky or shaded wall, open <strong>Background light</strong> and enter its own metered shutter time at the same metered aperture and ISO. Direct flash falls off with the square of distance. The estimate assumes comparable reflectance, similar angles, no shadows and an even beam. Film and scanning also affect visible detail.</p>
+ <p>Each row uses its own suggested dial setting. For GN 15–16 the table uses GN 15.5 and the top panel shows both endpoints. Previewing a power mark changes the top readings only. Above sync the EV readings include ambient light alone.</p>
  <h3>How to read the dial</h3>
  <p>Each × is the setting between the two fractions shown. For example, the × between 1/8 and 1/4 is about 17.7% of full power if the steps are half stops. Confirm with the flash manual. The linear setting uses 18.75% for that mark. If the marks on your flash differ, use the power percentage as a reference.</p>
- <p><strong>Power needed</strong> is the fraction of a full flash burst. The bar shows the target shares of ambient and flash light on the subject. Large ambient exposures appear as multiples of the target, so 100× means 100 times the light needed. The EV figure predicts the combined exposure at the dial setting. Above the sync limit it shows the ambient exposure alone. Zero is the target, positive is brighter and negative is darker.</p>
+ <p>The percentage below the dial is the calculated power needed before rounding to a flash setting. The bar shows the target shares of ambient and flash light on the subject. Large ambient exposures appear as multiples of the target, so 100× means 100 times the light needed. The EV figure predicts the combined exposure at the dial setting. Above the sync limit it shows the ambient exposure alone. Zero is the target, positive is brighter and negative is darker.</p>
  <h3>Camera and flash limits</h3>
  <p>Both shutter menus run from 4 s to 1/4000 s. Set the sync limit to the fastest speed that exposes the whole frame with one normal flash burst. The default is 1/200 s. If the shooting speed is faster, the calculator still shows the ambient exposure but withholds any flash recommendation. High-speed sync (HSS) needs a different calculation.</p>
  <p>Choose an aperture available on your lens. If the flash head zooms, use the GN for that beam angle. Bounce, diffusers, filters, close-up work and very long film exposures can change the result.</p>
  <h3>Calculation</h3>
- <div class="math">G = GN × √(ISO / 100)<br>A = shooting time / metered time<br>P = max(0, 1 − A) × (f-number × meters / G)²<br>EV = log₂(A + dial power × (G / (f-number × meters))²)</div>
- <p>Both times are in seconds at the same ISO and aperture. The target is one normal exposure of your metered subject. For GN 15–16, the range covers both ratings. The dial is rounded in stops using the geometric mean of the two power limits. For very low power, Off may be closer. The predicted EV range includes both GN values.</p>
+ <div class="math">G = GN × √(ISO / 100)<br>A = (shooting time / metered time) × (metered f-number / shooting f-number)²<br>P = max(0, 1 − A) × (shooting f-number × subject distance / G)²<br>EV offset = log₂(A + dial power × (G / (shooting f-number × distance))²)</div>
+ <p>Use the subject reading to find the power needed. Then calculate each EV offset with the relevant meter time and distance, using the selected fraction of full flash power. Zero flash power applies when the flash is off, above sync or outside the beam. All times are in seconds. The suggested dial is rounded in stops using the geometric mean of the two power limits. For very low power, Off may be closer.</p>
  <h3>Offline use</h3>
  <p id="offguide">In Safari, use Share, then Add to Home Screen. Turn on Open as Web App. Launch the icon while online and check the footer for “Offline ready”. Test in airplane mode before heading out. If the cache is unavailable, use the separate HTML file in a JavaScript-enabled viewer.</p>
 </dialog>
@@ -302,19 +369,25 @@ const dialName=i=>i<0?'Off':i===12?'1':'1/'+(2**(6-i/2));
 function description(i){return i%2===1?'× between '+dialName(i-1)+' and '+dialName(i+1):dialName(i)}
 function shortLabel(i){return i%2===1?dialName(i-1)+' × '+dialName(i+1):dialName(i)}
 function levels(linear){return Array.from({length:13},(_,i)=>i%2&&linear?0.75*2**((i+1)/2-6):2**(i/2-6))}
+// Shutters are stored as reciprocal seconds. Both meter readings use the same ISO and aperture.
 function solve(c,s){
- const a=c.meter/s, missing=Math.max(0,1-a);
+ const factor=(c.meterAp/c.ap)**2;
+ const a=c.meter/s*factor, missing=Math.max(0,1-a);
+ const bgAmbient=c.bgMeter/s*factor;
  const base=(c.ap*c.d)**2*100/c.iso;
  const lo=missing*base/c.g2**2,hi=missing*base/c.g1**2;
- const ev=(j,g)=>Math.log2(a+(j<0?0:c.p[j])*g*g/base);
- const errs=j=>[ev(j,c.g1),ev(j,c.g2)];
+ const flash=(j,g)=>j<0||s>c.sync?0:c.p[j]*g*g/base;
+ const errs=j=>[c.g1,c.g2].map(g=>Math.log2(a+flash(j,g)));
+ // Add light in linear exposure units before converting to an EV offset.
+ const bgEV=(j,g)=>Math.log2(bgAmbient+flash(j,g)*(c.d/c.bgD)**2);
+ const bgRange=j=>[bgEV(j,c.g1),bgEV(j,c.g2)];
  let j=-1;
  if(missing>0){
   const log=Math.log2(Math.sqrt(lo*hi));
   j=c.p.reduce((best,p,k)=>Math.abs(Math.log2(p)-log)<Math.abs(Math.log2(c.p[best])-log)?k:best,0);
   if(j===0&&hi<c.p[0]&&Math.abs(Math.log2(a))<Math.abs(Math.log2(a+c.p[0]*c.g1*c.g2/base)))j=-1;
  }
- return {a,lo,hi,j,errs};
+ return {a,lo,hi,j,errs,bgEV,bgRange};
 }
 const fmt=n=>n>=10000?(100*n).toLocaleString('en-US',{maximumFractionDigits:0}):n===0?'0':n<0.0005?'<0.05':n>=10?(100*n).toFixed(0):n===1?'100':(100*n).toFixed(1);
 function pct(n){return fmt(n)+'%'}
@@ -352,7 +425,10 @@ function paint(){
  $('scale').classList.toggle('disabled',above);
  $('number').classList.toggle('limit',above&&r.a<1);
  buttons.forEach(b=>b.disabled=above);
- put('evtext',above?'Ambient offset':'Exposure offset');
+ put('evtext',above?'Subject · ambient':'Subject');
+ const active=above?-1:(preview===null?r.j:preview);
+ put('bgName',above||c.bgD===Infinity?'BG · ambient':'Background');
+ put('backgroundEV',c.bgInvalid?'—':evString(r.bgRange(active)));
  if(above){
   put('mode','Flash power');
   put('number',r.a<1?'No sync':'Off');
@@ -365,7 +441,7 @@ function paint(){
   buttons.forEach(b=>{
    b.setAttribute('aria-pressed','false');b.classList.remove('rec');b.title='Above the flash sync limit';
   });
-  const message=r.a<1?'A single flash may light only part of the frame. Choose '+ss(c.sync)+' or slower.':r.a>1?'Ambient light already exceeds the target. Stop down and meter again.':'';
+  const message=r.a<1?'A single flash may light only part of the frame. Choose '+ss(c.sync)+' or slower.':r.a>1?'Ambient light already exceeds the target. Choose a smaller shooting aperture.':'';
   put('notice',message);$('notice').hidden=!message;
   return;
  }
@@ -389,10 +465,10 @@ function paint(){
  });
  let note='';
  if(trial)note='Preview only. The suggested setting is '+description(r.j)+'.';
- else if(r.a>1)note='Ambient light already exceeds the target. '+(c.meter>c.sync?'Stop down and re-meter.':'Use a faster shutter or stop down and re-meter.');
- else if(r.lo>1)note='Even full power is too weak. Move the flash closer or open the aperture and re-meter.';
+ else if(r.a>1)note='Ambient light exceeds the target. '+(c.meter*(c.meterAp/c.ap)**2>c.sync?'Choose a smaller shooting aperture.':'Use a faster shutter or a smaller shooting aperture.');
+ else if(r.lo>1)note='Even full power is too weak. Move the flash closer or open the shooting aperture.';
  else if(r.hi>1)note='At the lower guide number, full power may fall short. Move the flash closer.';
- else if(r.hi>0&&r.hi<c.p[0])note='The target is below 1/64. '+(j<0?'Off is closer. ':'')+'Move the flash farther away or stop down and re-meter.';
+ else if(r.hi>0&&r.hi<c.p[0])note='The target is below 1/64. '+(j<0?'Off is closer. ':'')+'Move the flash farther away or choose a smaller shooting aperture.';
  else if(r.lo>0&&r.lo<c.p[0])note='At the higher guide number, 1/64 may be a little strong.';
  else if(half)note='Use the × between '+dialName(j-1)+' and '+dialName(j+1)+' ('+pct(c.p[j])+' of full power).';
  put('notice',note);$('notice').hidden=!note;
@@ -401,9 +477,14 @@ function makeTable(c){
  const rows=$('rows');rows.replaceChildren();
  rows.classList.toggle('full',expanded);
  // Keep the original full-stop comparison compact. Always include the two selected times and sync.
- const from=Math.min(c.meter,c.s,4,c.sync);
+ const equivalent=c.meter*(c.meterAp/c.ap)**2;
+ const from=Math.min(c.meter,c.s,4,c.sync,equivalent);
  const shortList=new Set([...wholeStops.filter(n=>n>=from&&n<=c.sync),c.s,c.meter,c.sync]);
  const list=expanded?speeds:speeds.filter(n=>shortList.has(n));
+ const gnLabel=c.g1===c.g2?'':' at GN 15.5';
+ if(c.bgInvalid)put('tableNote','Check the background distance for BG EV estimates.');
+ else if(c.bgD===Infinity)put('tableNote','BG EV shows ambient light alone relative to normal exposure.');
+ else put('tableNote','BG EV at '+Number(c.bgD.toFixed(2))+' m is relative to normal exposure. Each estimate uses the suggested dial'+gnLabel+'. Above sync, ambient only.');
  $('toggleRows').hidden=false;
  $('toggleRows').setAttribute('aria-expanded',String(expanded));
  put('toggleText',expanded?'Show key speeds':'Show all '+speeds.length+' speeds');
@@ -412,13 +493,21 @@ function makeTable(c){
   const blocked=s>c.sync&&r.a<1;
   b.className='row'+(r.a>1?' over':'')+(blocked?' unsynced':'');
   b.setAttribute('aria-pressed',String(s===c.s));
-  b.setAttribute('aria-label','Set '+ss(s)+', '+(blocked?'above flash sync limit':description(r.j)+' flash'));
+  const bg=c.bgInvalid?'—':signed(r.bgEV(r.j,(c.g1+c.g2)/2));
+  const dial=blocked?'No sync':shortLabel(r.j);
+  const power=blocked?'Ambient only':r.a>1?'Too bright':bounds(r.lo,r.hi);
+  b.setAttribute('aria-label','Set '+ss(s)+', ambient '+ambientText(r.a)+', '+(blocked?'above flash sync limit':description(r.j)+' flash, '+power)+', background '+(c.bgInvalid?'unknown':bg+' EV'));
   b.dataset.s=s;
-  [ss(s),ambientText(r.a),blocked?'Above sync':r.a>1?'Too bright':bounds(r.lo,r.hi),blocked?'—':shortLabel(r.j)].forEach((t,k)=>{
-   const cell=document.createElement('span');cell.textContent=t;
-   if((k===3&&r.j%2===1)||(k===2&&t.length>=10)||(k===1&&t.length>6))cell.className='tiny';
-   b.append(cell);
-  });
+  const cell=(target,text,name='')=>{
+   const span=document.createElement('span');span.className=name;span.textContent=text;
+   target.append(span);return span;
+  };
+  cell(b,ss(s));
+  cell(b,ambientText(r.a),ambientText(r.a).length>6?'tiny':'');
+  const flashCell=cell(b,'','flashCell');
+  cell(flashCell,dial,dial.length>7?'dial tiny':'dial');
+  cell(flashCell,power,'powerPct');
+  cell(b,bg,'bgValue');
   b.onclick=()=>{$('shutter').value=s;update();const newRow=rows.querySelector('[aria-pressed=true]');if(newRow)newRow.focus({preventScroll:true});if($('result').getBoundingClientRect().top<0)$('result').scrollIntoView({block:'start'})};
   rows.append(b);
  });
@@ -433,11 +522,25 @@ function update(){
  const v=$('gn').value, custom=v==='other';
  $('customField').hidden=!custom;
  const g=custom?val('customGN'):val('gn');
- const c={sync:val('sync'),ap:val('ap'),meter:val('meter'),s:val('shutter'),d:val('dist'),iso:val('iso'),g1:v==='range'?15:g,g2:v==='range'?16:g,p:levels($('mid').value==='linear')};
+ const meterAp=val('meterAp'),meter=val('meter');
+ const ap=$('ap').value==='same'?meterAp:val('ap');
+ const bgMeter=$('bgMeter').value==='same'?meter:val('bgMeter');
+ $('ap').options[0].textContent='Same (f/'+meterAp+')';
+ put('bgMeterLabel','Background shutter at f/'+meterAp+' and ISO '+val('iso'));
+ put('bgStatus',$('bgMeter').value==='same'?'Same as subject':ss(bgMeter));
+ const bgD=$('bgDist').value===''?Infinity:val('bgDist');
+ const bgInvalid=$('bgDist').validity.badInput||(bgD!==Infinity&&!(bgD>=.1&&bgD<=10000));
+ const c={
+  sync:val('sync'),ap,meterAp,meter,bgMeter,bgInvalid,bgD:bgInvalid?Infinity:bgD,
+  s:val('shutter'),d:val('dist'),iso:val('iso'),g1:v==='range'?15:g,g2:v==='range'?16:g,
+  p:levels($('mid').value==='linear')
+ };
  const err=!(c.d>=.1&&c.d<=100)?'Enter a flash distance from 0.1 to 100 m.':!(c.g1>=.1&&c.g2<=500)?'Enter a guide number from 0.1 to 500.':'';
  put('issue',err);$('issue').hidden=!err;
+ const bgIssue=bgInvalid?'Enter 0.1 to 10,000 m or clear the background for ambient light alone.':!err&&bgD<c.d?'The background is closer to the flash than the subject. Check both distances.':'';
+ put('bgIssue',bgIssue);$('bgIssue').hidden=!bgIssue;
  put('summary','f/'+c.ap+' · '+ss(c.s));
- put('hint','Meter the subject at f/'+c.ap+' and ISO '+c.iso+' with the flash off. Re-meter after changing either setting.');
+ put('hint','Measure both distances from the flash. Clear the background distance for ambient light only.');
  $('rows').replaceChildren();
  const above=c.s>c.sync;
  $('syncWarning').hidden=!above;
@@ -448,7 +551,7 @@ function update(){
  if(err){
   $('toggleRows').hidden=true;
   $('number').classList.remove('long','limit');
-  put('evtext','Exposure offset');
+  put('evtext','Subject');put('bgName','Background');put('backgroundEV','—');put('tableNote','');
   put('mode','Flash power');put('number','—');put('need','Check your input');put('distLabel','—');
   put('errorEV','—');$('notice').hidden=true;$('between').hidden=true;$('back').hidden=true;$('evtext').hidden=false;
   buttons.forEach(b=>{b.setAttribute('aria-pressed','false');b.classList.remove('rec');b.title='';b.disabled=true});
@@ -463,9 +566,12 @@ function update(){
 }
 function reset(){
  expanded=false;
+ $('bgDist').value=6;$('bgOptions').open=false;
  $('dist').value=3;$('gn').value='range';$('customGN').value='15.5';$('mid').value='half';
  options('iso',[12,25,32,50,64,80,100,125,160,200,250,320,400,500,640,800,1000,1250,1600,2000,2500,3200,6400],n=>'ISO '+n,400);
- options('ap',fStops,n=>'f/'+n,4);
+ options('meterAp',fStops,n=>'f/'+n,4);
+ options('ap',['same',...fStops],n=>n==='same'?'Same (f/4)':'f/'+n,'same');
+ options('bgMeter',['same',...speeds],n=>n==='same'?'Same as subject':ss(n),'same');
  options('sync',speeds.filter(n=>n>=30),ss,200);
  options('meter',speeds,ss,4);
  options('shutter',speeds,ss,60);
@@ -479,11 +585,15 @@ $('toggleRows').onclick=()=>{
  makeTable(current.c);
  if($('rows').getBoundingClientRect().top<0)$('rows').parentElement.scrollIntoView({block:'start'});
 };
-for(const id of ['dist','customGN']){
+for(const id of ['dist','bgDist','customGN']){
  $(id).oninput=update;$(id).onfocus=()=>$(id).select();
 }
-function move(delta){$('dist').value=Number(Math.max(.1,Math.min(100,val('dist')+delta)).toFixed(2));update()}
-$('minus').onclick=()=>move(-.5);$('plus').onclick=()=>move(.5);
+function distanceStep(id,delta,max){
+ const distance=$(id).value===''?val('dist'):val(id);
+ $(id).value=Number(Math.max(.1,Math.min(max,distance+delta)).toFixed(2));update();
+}
+$('minus').onclick=()=>distanceStep('dist',-.5,100);$('plus').onclick=()=>distanceStep('dist',.5,100);
+$('bgMinus').onclick=()=>distanceStep('bgDist',-.5,10000);$('bgPlus').onclick=()=>distanceStep('bgDist',.5,10000);
 $('reset').onclick=reset;$('back').onclick=()=>{preview=null;paint()};
 $('help').onclick=()=>$('guide').showModal();$('close').onclick=()=>$('guide').close();
 $('guide').onclick=e=>{if(e.target===$('guide')){const b=$('guide').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('guide').close()}};
@@ -496,7 +606,7 @@ for(const id of ['actions','app','footer'])$(id).hidden=false;
   try {
     const reg = await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
     const checkCache=async()=>{
-      const found=await caches.match(new URL('./',reg.scope).href,{cacheName:'fm2:'+new URL(reg.scope).pathname+':v2'});
+      const found=await caches.match(new URL('./',reg.scope).href,{cacheName:'fm2:'+new URL(reg.scope).pathname+':v3'});
       if(found && found.ok)put('offline','Offline ready');
     };
     navigator.serviceWorker.addEventListener('controllerchange',()=>checkCache().catch(()=>{}));
