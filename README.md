@@ -22,6 +22,11 @@ Open the published page in Safari, use Share and choose Add to Home Screen. Open
 
 Serve this repository as a static site with HTTPS. GitHub Pages can publish the root of the main branch. No build step or external libraries are needed.
 
+## Collaborators
+
+- [Stardust3939](https://github.com/Stardust3939) — project owner, camera setup and field requirements.
+- ChatGPT and Codex (OpenAI) — AI assistance with exposure calculations, interface design, implementation and testing.
+
 ## License
 
 [MIT + No Capture License, MITNC-1.1](LICENSE). This is a source-available license. See the [upstream license project](https://github.com/the-shop/mitnc) for background.
