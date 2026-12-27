@@ -1,14 +1,17 @@
 # Flash-Calculator
 
-Flash exposure calculator for Nikon FM2 and FM2n film cameras. The calculator combines an ambient meter reading with a direct flash guide number to suggest one of 13 manual power settings.
+A manual flash calculator for film and digital cameras. It combines an ambient meter reading with a guide number and flash-to-subject distance to suggest one of 13 power settings.
 
 [Open the calculator](https://stardust3939.github.io/Flash-Calculator/)
 
 ## Taking a reading
 
-1. Set the film speed and aperture. Meter the subject with the flash off.
+1. Set the ISO and choose an aperture from f/1.2 to f/32. Meter the subject with the flash off.
 2. Enter the metered shutter speed, the shutter speed you want to use and the flash-to-subject distance in meters.
-3. Set the full-power guide number for ISO 100 in meters at the flash head’s current zoom. Match the highlighted mark on your flash.
+3. In Equipment, select the full-power guide number in meters at ISO 100 for the current flash beam. The default is GN 15–16. Choose Custom GN to enter another rating.
+4. Set your camera’s single-burst sync limit, then match the highlighted mark on your flash.
+
+Both shutter menus include 44 speeds from 4 s to 1/4000 s. The sync limit defaults to 1/200 s. Faster shooting speeds remain selectable for ambient exposure, but the calculator withholds flash power recommendations above the limit. High-speed sync (HSS) is outside the scope of the guide-number calculation.
 
 For example, try ISO 400, f/4, 3 m and GN 15–16. If the meter reads 1/4 s, shooting at 1/60 s calls for about 1/8 power. Shooting at 1/4 s requires no extra light for the metered subject.
 
@@ -16,7 +19,7 @@ Intermediate marks default to half stops. A linear midpoint option is available 
 
 ## Offline use on iPhone
 
-Open the published page in Safari, use Share and choose Add to Home Screen. Open the saved icon online and wait for **Offline ready** before testing airplane mode.
+Open the published page in Safari, use Share and choose Add to Home Screen. Open the saved icon online and wait for **Offline ready** before testing airplane mode. To refresh an older copy, reopen it online and wait for **Offline ready** under the new Flash Calculator title.
 
 ## Hosting
 

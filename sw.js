@@ -1,11 +1,11 @@
 'use strict';
 const root=self.registration.scope;
 const prefix='fm2:'+new URL(root).pathname+':';
-const CACHE=prefix+'v1';
+const CACHE=prefix+'v2';
 const files=['./','./manifest.webmanifest','./icon.png'].map(p=>new URL(p,root).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const res=await fetch(root,{cache:'reload'});
- if(!res.ok || res.redirected || !(await res.clone().text()).includes('<title>FM2 Flash Calculator</title>'))throw Error('The calculator could not be cached.');
+ if(!res.ok || res.redirected || !(await res.clone().text()).includes('<title>Flash Calculator</title>'))throw Error('The calculator could not be cached.');
  const cache=await caches.open(CACHE);
  await cache.put(root,res);
  await Promise.all(files.slice(1).map(async p=>{try{const r=await fetch(p,{cache:'reload'});if(r.ok&&!r.redirected)await cache.put(p,r)}catch{}}));
